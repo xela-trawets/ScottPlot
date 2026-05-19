@@ -1,0 +1,65 @@
+﻿@page "/counter"
+@using ScottPlot
+@using ScottPlot.Blazor
+
+<PageTitle>Counter</PageTitle>
+
+<h1>Counter</h1>
+<h3>Render Info</h3>
+
+<ul>
+    <li>Name: @RendererInfo.Name</li>
+    <li>Is Interactive: @RendererInfo.IsInteractive</li>
+    <li>Assigned: @AssignedRenderMode</li>
+</ul>
+<p role="status">Current count: @currentCount</p>
+
+<button class="btn btn-primary" @onclick="IncrementCount">Click me</button>
+
+<h1>ScottPlot 5 in Blazor</h1>
+
+<BlazorPlot @ref=BlazorPlot Style="width: 400px; height: 300px;" />
+
+@code {
+    ScottPlot.Blazor.BlazorPlot BlazorPlot { get; set; } = new();//{EnableRenderLoop=true, };
+    protected ScottPlot.Plottables.Crosshair Crosshair = new();
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            BlazorPlot.Plot.Add.Signal(Generate.Sin());
+            BlazorPlot.Plot.Add.Signal(Generate.Cos());
+            // remove all existing responses so we can create and add our own
+            BlazorPlot.UserInputProcessor.UserActionResponses.Clear();
+
+            // left-click-drag zoom
+            var panButton = ScottPlot.Interactivity.StandardMouseButtons.Left;
+            var panResponse = new ScottPlot.Interactivity.UserActionResponses.MouseDragZoom(panButton);
+            BlazorPlot.UserInputProcessor.UserActionResponses.Add(panResponse);
+            //BlazorPlot.Plot.Add.Plottable(Crosshair);
+
+            // BlazorPlot.MouseMoved += (object? sender, Pixel px) =>
+            // {
+            //     if (Crosshair is null)
+            //          return;
+
+            //     Crosshair.Position = BlazorPlot.Plot.GetCoordinates(px);
+            //     //BlazorPlot.
+            //     BlazorPlot.Refresh();
+            // };
+        }
+    }
+    // protected override void OnAfterRender(bool firstRender)
+    // {
+    //     BlazorPlot.Plot.Add.Signal(Generate.Sin());
+    //     BlazorPlot.Plot.Add.Signal(Generate.Cos());
+    // }
+
+    private int currentCount = 0;
+
+    private void IncrementCount()
+    {
+        currentCount++;
+    }
+}

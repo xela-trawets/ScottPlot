@@ -219,7 +219,8 @@ namespace SkiaSharp.Views.WPF
             {
                 // start drawing
 #pragma warning disable CS0618 // Type or member is obsolete
-                OnPaintSurface(new SKPaintGLSurfaceEventArgs(surface, renderTarget, surfaceOrigin, colorType, glInfo));
+                var test = new SKPaintGLSurfaceEventArgs(surface, renderTarget, surfaceOrigin, colorType);//, glInfo);
+                OnPaintSurface(test);
 #pragma warning restore CS0618 // Type or member is obsolete
             }
 

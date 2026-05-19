@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using SkiaSharp;
+using System.Diagnostics;
 
 namespace ScottPlot.Blazor;
 
@@ -61,7 +62,16 @@ public abstract class BlazorPlotBase : ComponentBase, IPlotControl
 
     public void OnPointerMoved(PointerEventArgs e)
     {
-        UserInputProcessor.ProcessMouseMove(e);
+        if ((e.Buttons != 0)&(double.Abs(e.ClientX- 100)<3))
+        {
+            //Debugger.Break();
+            Console.WriteLine($"Mouse moved with button pressed {e.OffsetX} ");
+            UserInputProcessor.ProcessMouseMove(e);
+        }
+        else
+        {
+            UserInputProcessor.ProcessMouseMove(e);
+        }
         MouseMoved?.Invoke(this, e.ToPixel());
     }
 
