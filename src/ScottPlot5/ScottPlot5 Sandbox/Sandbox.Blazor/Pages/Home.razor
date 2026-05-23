@@ -2,17 +2,24 @@
 @using ScottPlot
 @using ScottPlot.Blazor
 
-<h1>ScottPlot 5 in Blazor</h1>
+<h1>ScottPlot 5 in BlazorPlot IPS, sf = @IgnorePixelScaling , @ScaleFactor</h1>
 
-<BlazorPlot @ref=BlazorPlot Style="width: 400px; height: 300px;" />
+<BlazorPlotGL @ref=BlazorPlot Style="width: 80%; height: 300px;" IgnorePixelScaling="@IgnorePixelScaling" />
+
+@* <BlazorPlot @ref=BlazorPlot Style="width: 100%; height: 300px;" IgnorePixelScaling="@IgnorePixelScaling" /> *@
 
 @code {
 
-    BlazorPlot BlazorPlot { get; set; } = new();
+    BlazorPlotGL BlazorPlot { get; set; } = new();
     protected ScottPlot.Plottables.Crosshair Crosshair = new();
+
+    public bool IgnorePixelScaling { get; set; } = false;
+    public float ScaleFactor { get; set; } = 1.0f;
 
     protected override void OnAfterRender(bool firstRender)
     {
+        BlazorPlot.Plot.ScaleFactor = ScaleFactor;
+
         BlazorPlot.Plot.Add.Signal(Generate.Sin());
         BlazorPlot.Plot.Add.Signal(Generate.Cos());
         BlazorPlot.Plot.Add.Plottable(Crosshair);
@@ -21,9 +28,12 @@
         {
             if (Crosshair is null)
                 return;
-
-            Crosshair.Position = BlazorPlot.Plot.GetCoordinates(px);
+            Crosshair.Position = BlazorPlot.Plot.GetCoordinates(px); 
             BlazorPlot.Refresh();
         };
+        // BlazorPlot. += () =>
+        // {
+            
+        // };
     }
 }

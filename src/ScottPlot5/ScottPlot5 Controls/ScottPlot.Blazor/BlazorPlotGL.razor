@@ -4,7 +4,7 @@
 
 
 <div oncontextmenu="return false;" onmousewheel="return false;" onmousedown="return false;" style=@Style>
-    <SKGLView @ref="SKView" style="width:inherit; height:inherit;" OnPaintSurface="OnPaintSurface" IgnorePixelScaling="true" EnableRenderLoop="EnableRenderLoop" 
+    <SKGLView @ref="SKView" style="width:inherit; height:inherit;" OnPaintSurface="OnPaintSurface" IgnorePixelScaling="@IgnorePixelScaling"
     @onpointerdown="OnPointerPressed"
     @onpointermove="OnPointerMoved"
     @onpointerup="OnPointerReleased"
@@ -19,6 +19,11 @@
 
     public void OnPaintSurface(SKPaintGLSurfaceEventArgs e)
     {
+        SKImageInfo info = e.Info;
+        float scaleX = info.Width;     // device pixel width
+        float scaleY = info.Height;    // device pixel height
+        //Console.WriteLine($"OnPaintSurfaceGL: {scaleX}x{scaleY}"); 
+        ((IPlotControl)this).DisplayScale = (float)SKView.Dpi;
         Multiplot.Render(e.Surface);
     }
 

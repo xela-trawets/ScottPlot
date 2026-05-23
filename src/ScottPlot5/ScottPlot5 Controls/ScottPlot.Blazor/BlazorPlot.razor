@@ -6,25 +6,54 @@
      onmousewheel="return false;"
      onmousedown="return false;"
      style=@Style>
-    <SKCanvasView @ref="SKView"
+    @if (OperatingSystem.IsBrowser())
+    {
+        <SKCanvasView @ref="SKView"
                   style="width:inherit; height:inherit;"
                   OnPaintSurface="OnPaintSurface"
-                  IgnorePixelScaling="true"
-                  EnableRenderLoop="EnableRenderLoop"
+                  IgnorePixelScaling="@IgnorePixelScaling"
+                  EnableRenderLoop="EnableRenderLoop"                  
                   @onpointerdown="OnPointerPressed"
                   @onpointermove="OnPointerMoved"
                   @onpointerup="OnPointerReleased"
                   @onwheel="OnPointerWheelChanged"
                   @onkeydown="OnKeyDown"
                   @onkeyup="OnKeyUp" />
+    }
+    else
+    {
+        <div class="@NoPlotCss">
+            Plot component will only show in Blazor client-side
+            Blazor Server and pre-rendering are not supported
+        </div>
+        <div>&nbsp;Current Mode</div>
+        <ul>
+            <li>Name: @rendererInfoName</li>
+            <li>Is Interactive: @rendererInteractive</li>
+        </ul>
+    }
 </div>
 
 @code {
+    string NoPlotCss => RendererInfo.Name switch
+    {
+        "Server" => "bg-warning p-3",
+        "Static" => "bg-info p-3",
+        _ => "bg-danger p-3"
+    };
+    public string rendererInfoName => RendererInfo.Name;
+    public string rendererInteractive => RendererInfo.IsInteractive.ToString();
 
-    private SKCanvasView SKView { get; set; } = new();
+    private SKCanvasView SKView { get; set; } = new() { };
 
     public void OnPaintSurface(SKPaintSurfaceEventArgs e)
     {
+        SKImageInfo info = e.Info;
+        double dpi = SKView.Dpi;
+        float scaleX = info.Width;     // device pixel width
+        float scaleY = info.Height;    // device pixel height
+        //Console.WriteLine($"OnPaintSurface base: {e.Surface.Canvas.DeviceClipBounds.Width} {dpi} {scaleX}x{scaleY}");
+        ((IPlotControl)this).DisplayScale = (float)dpi;
         Multiplot.Render(e.Surface);
     }
 

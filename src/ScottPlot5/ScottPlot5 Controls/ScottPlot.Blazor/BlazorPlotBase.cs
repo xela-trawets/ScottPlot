@@ -1,6 +1,9 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
+
 using SkiaSharp;
+
+using System.Runtime.InteropServices.JavaScript;
 
 namespace ScottPlot.Blazor;
 
@@ -12,6 +15,9 @@ public abstract class BlazorPlotBase : ComponentBase, IPlotControl
     [Parameter]
     public bool EnableRenderLoop { get; set; } = false;
 
+    [Parameter]
+    public bool IgnorePixelScaling { get; set; } = true;
+
     public Plot Plot { get; private set; }
     public IMultiplot Multiplot { get; set; }
 
@@ -22,17 +28,17 @@ public abstract class BlazorPlotBase : ComponentBase, IPlotControl
     {
         Plot = new() { PlotControl = this };
         Multiplot = new Multiplot(Plot);
-        DisplayScale = DetectDisplayScale();
+        ((IPlotControl)this).DisplayScale = DetectDisplayScale();
         UserInputProcessor = new(this) { IsEnabled = true };
         Menu = new BlazorPlotMenu();
     }
 
     public GRContext? GRContext => null;
-
-    public float DisplayScale { get; set; }
-
+    float IPlotControl.DisplayScale { get; set; }
+    //public float DetectDisplayScale() => ((IPlotControl)this).DisplayScale;
     public float DetectDisplayScale()
     {
+        //if(Plot is not null)Plot.ScaleFactor = 2.0f;
         // TODO: improve support for DPI scale detection
         // https://github.com/ScottPlot/ScottPlot/issues/2760
         return 1.0f;
@@ -61,24 +67,32 @@ public abstract class BlazorPlotBase : ComponentBase, IPlotControl
 
     public void OnPointerMoved(PointerEventArgs e)
     {
+        e.OffsetX *= ((IPlotControl)this).DisplayScale;
+        e.OffsetY *= ((IPlotControl)this).DisplayScale;
         UserInputProcessor.ProcessMouseMove(e);
         MouseMoved?.Invoke(this, e.ToPixel());
     }
 
     public void OnPointerPressed(PointerEventArgs e)
     {
+        e.OffsetX *= ((IPlotControl)this).DisplayScale;
+        e.OffsetY *= ((IPlotControl)this).DisplayScale;
         UserInputProcessor.ProcessMouseDown(e);
         MouseButtonPressed?.Invoke(this, (e.ToPixel(), e.ToScottPlotButton()));
     }
 
     public void OnPointerReleased(PointerEventArgs e)
     {
+        e.OffsetX *= ((IPlotControl)this).DisplayScale;
+        e.OffsetY *= ((IPlotControl)this).DisplayScale;
         UserInputProcessor.ProcessMouseUp(e);
         MouseButtonReleased?.Invoke(this, (e.ToPixel(), e.ToScottPlotButton()));
     }
 
     public void OnPointerWheelChanged(WheelEventArgs e)
     {
+        e.OffsetX *= ((IPlotControl)this).DisplayScale;
+        e.OffsetY *= ((IPlotControl)this).DisplayScale; 
         UserInputProcessor.ProcessMouseWheel(e);
         MouseWheelChanged?.Invoke(this, (e.ToPixel(), e.DeltaY));
     }

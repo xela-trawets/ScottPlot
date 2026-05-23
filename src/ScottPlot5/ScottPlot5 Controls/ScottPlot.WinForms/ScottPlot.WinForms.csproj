@@ -2,7 +2,7 @@
 
     <PropertyGroup>
         <!-- targets must be in this order for the control to appear in the toolbox -->
-        <TargetFrameworks>net10.0-windows;net8.0-windows;net462</TargetFrameworks>
+        <TargetFrameworks>net10.0-windows</TargetFrameworks>
         <Nullable>enable</Nullable>
         <UseWindowsForms>true</UseWindowsForms>
         <ImplicitUsings>disable</ImplicitUsings>
@@ -52,7 +52,8 @@
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
-        <PackageReference Include="SkiaSharp.Views.WindowsForms" Version="3.119.0" />
+      <PackageReference Include="SkiaSharp.Views.WindowsForms" Version="4.147.0-preview.2.1" />
+      <!--<PackageReference Include="SkiaSharp.Views.WindowsForms" Version="3.119.0" />-->
         <ProjectReference Include="..\..\ScottPlot5\ScottPlot.csproj" />
     </ItemGroup>
 
